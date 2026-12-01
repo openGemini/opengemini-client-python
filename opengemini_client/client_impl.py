@@ -207,8 +207,9 @@ class OpenGeminiDBClient(Client, ABC):
 
     def query(self, query: Query) -> QueryResult:
         server_url = self._get_server_url()
-        params = {'db': query.database, 'q': query.command, 'rp': query.retention_policy,
-                  'epoch': query.precision.epoch()}
+        params = {'db': query.database, 'q': query.command, 'rp': query.retention_policy}
+        if query.precision is not None:
+            params['epoch'] = query.precision.epoch()
 
         resp = self._request(method='GET', server_url=server_url, url_path=UrlConst.QUERY, params=params)
         if resp.status_code == HTTPStatus.OK:

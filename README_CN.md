@@ -186,3 +186,26 @@ if __name__ == "__main__":
         print(f"write points failed, {error}")
 
 ```
+
+异步用法（基于 httpx，适用于 FastAPI / asyncio）：
+
+```python
+import asyncio
+
+from opengemini_client import Address, AsyncClient, Config, Query, AuthConfig, AuthType
+
+
+async def test_query():
+    config = Config(auth_config=AuthConfig(auth_type=AuthType.PASSWORD, username='xxxxxx', password='xxxxxx'),
+                    address=[Address(host='127.0.0.1', port=8086)])
+    async with AsyncClient(config) as cli:
+        res = await cli.query(Query(database='test', command='SHOW MEASUREMENTS',
+                                    retention_policy=''))
+        for result in res.results:
+            for s in result.series:
+                print(f"name={s.name}, tags={s.tags}, columns={s.columns}, values={s.values}")
+
+
+if __name__ == "__main__":
+    asyncio.run(test_query())
+```
