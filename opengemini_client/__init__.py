@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from .client_impl import OpenGeminiDBClient as Client
+from .async_client_impl import AsyncOpenGeminiDBClient as AsyncClient
 
 from .models import (
     Address,

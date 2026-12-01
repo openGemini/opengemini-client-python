@@ -252,7 +252,7 @@ class Query:
     database: str
     command: str
     retention_policy: str
-    precision: Precision = Precision.PrecisionNanoSecond
+    precision: Optional[Precision] = None
 
 
 @dataclass

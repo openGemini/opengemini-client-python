@@ -19,8 +19,8 @@ from opengemini_client.proto import write_pb2, write_pb2_grpc
 from opengemini_client.record_transform import RecordTransform
 
 
-def write(channel, database: str, batch_points: BatchPoints, rp: str = '', username: str = '', password: str = '',
-          timeout: int = 0):
+def build_write_request(database: str, batch_points: BatchPoints, rp: str = '', username: str = '',
+                        password: str = ''):
     # generate grpc request records
     record_transforms = {}
     for point in batch_points.points:
@@ -39,15 +39,30 @@ def write(channel, database: str, batch_points: BatchPoints, rp: str = '', usern
         )
         records.append(record)
 
-    # send grpc request
+    return write_pb2.WriteRequest(
+        database=database,
+        retention_policy=rp,
+        username=username,
+        password=password,
+        records=records,
+    )
+
+
+def write(channel, database: str, batch_points: BatchPoints, rp: str = '', username: str = '', password: str = '',
+          timeout: int = 0):
     response = write_pb2_grpc.WriteServiceStub(channel).Write(
-        write_pb2.WriteRequest(
-            database=database,
-            retention_policy=rp,
-            username=username,
-            password=password,
-            records=records,
-        ),
+        build_write_request(database, batch_points, rp, username, password),
+        timeout=timeout
+    )
+    if response.code == 0:
+        return
+    raise HTTPError(f"write_by_grpc error resp, code: {response.code}")
+
+
+async def write_async(channel, database: str, batch_points: BatchPoints, rp: str = '', username: str = '',
+                      password: str = '', timeout: int = 0):
+    response = await write_pb2_grpc.WriteServiceStub(channel).Write(
+        build_write_request(database, batch_points, rp, username, password),
         timeout=timeout
     )
     if response.code == 0:
